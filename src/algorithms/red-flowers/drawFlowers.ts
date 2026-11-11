@@ -131,7 +131,7 @@ export const drawFlowers = (p5: P5CanvasInstance, paramValues: ParameterValues<t
             petals.push([
                 curX,
                 curY,
-                miniStemRandomInterval(size / 100, size / 65),
+                miniStemRandomInterval(size / 150, size / 66),
                 [curDirection[0], curDirection[1]],
             ]);
         }
