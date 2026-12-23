@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 
 export const generateGreyscaleDiamondSquareLayer = (p5: P5CanvasInstance, size: number, divisionFactor: number) => {
     // global params

@@ -1,21 +1,12 @@
-import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
-import {
-    Parameter,
-    ParameterType,
-    ParameterValues,
-    randomSeedParameter,
-} from '../../components/Parameter';
+import { P5CanvasInstance, P5Sketch } from '../../components/P5Sketch';
+import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 import { SketchType } from '../Sketch';
 import { generateGreyscaleDiamondSquareLayer } from '../../methods/layerutils/diamondSquareLayer';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
-import { generateSmoothHillsLayer } from '../../methods/layerutils/smoothHillsLayer';
 import { combineAndColorLayers } from '../../methods/layerutils/combineAndColorLayers';
 import { generateLightLayer } from '../../methods/layerutils/lightLayer';
 import { multiplyLayers } from '../../methods/layerutils/multiplyLayers';
-import { Color } from 'p5';
-import { combineLayers } from '../../methods/layerutils/combineLayers';
-import { generateRiftLayer } from '../../methods/layerutils/riftLayer';
-import { combineRiftLayers } from '../../methods/layerutils/combineRiftLayers';
+import type P5 from 'p5';
 import { generatePerlinNoiseLayer } from '../../methods/layerutils/perlinNoiseLayer';
 import { applyFuncToLayer } from '../../methods/layerutils/applyFuncToLayer';
 
@@ -50,17 +41,13 @@ const parameters = [
     // },
 ] as const satisfies Parameter[];
 
-const Sketch = ({
-    paramValues,
-}: {
-    paramValues: ParameterValues<typeof parameters>;
-}) => {
+const Sketch = ({ paramValues }: { paramValues: ParameterValues<typeof parameters> }) => {
     const sketch = (p5: P5CanvasInstance) => {
         const size = 1025; // must be 2^n + 1
         seedRandomnessModules(p5, paramValues['Random Seed']);
 
         p5.setup = () => {
-            const renderLayer = (layer: number[][] | Color[][]) => {
+            const renderLayer = (layer: number[][] | P5.Color[][]) => {
                 for (var i = 0; i < size; i++) {
                     for (var j = 0; j < size; j++) {
                         p5.set(i, j, layer[i][j]);
@@ -77,16 +64,18 @@ const Sketch = ({
             const lightLayer2 = generateLightLayer(p5, size);
 
             // Two diamond square layers
-            const diamondSquarelayer11 = applyFuncToLayer(p5, size, generateGreyscaleDiamondSquareLayer(
+            const diamondSquarelayer11 = applyFuncToLayer(
                 p5,
                 size,
-                paramValues['Diamond Square Division factor'],
-            ), (x: number) => Math.pow(x, 0.3));
-            const diamondSquarelayer12 = applyFuncToLayer(p5, size, generateGreyscaleDiamondSquareLayer(
+                generateGreyscaleDiamondSquareLayer(p5, size, paramValues['Diamond Square Division factor']),
+                (x: number) => Math.pow(x, 0.3),
+            );
+            const diamondSquarelayer12 = applyFuncToLayer(
                 p5,
                 size,
-                paramValues['Diamond Square Division factor'],
-            ), (x:number) => Math.pow(x, 0.3));
+                generateGreyscaleDiamondSquareLayer(p5, size, paramValues['Diamond Square Division factor']),
+                (x: number) => Math.pow(x, 0.3),
+            );
             // const diamondSquareCombinationLayer = generateSmoothHillsLayer(
             //     p5,
             //     size,
@@ -94,7 +83,7 @@ const Sketch = ({
             // );
             const lightedLayer1 = multiplyLayers(p5, size, diamondSquarelayer11, lightLayer1);
             const lightedLayer2 = multiplyLayers(p5, size, diamondSquarelayer12, lightLayer2);
-            const diamondSquareCombinationLayer = generatePerlinNoiseLayer(p5, size)
+            const diamondSquareCombinationLayer = generatePerlinNoiseLayer(p5, size);
             // renderLayer(diamondSquareCombinationLayer);
 
             p5.colorMode('hsb');
@@ -119,7 +108,7 @@ const Sketch = ({
             renderLayer(finalLayer1);
         };
     };
-    return <ReactP5Wrapper sketch={sketch} />;
+    return <P5Sketch sketch={sketch} />;
 };
 
 const SmokeCloudSketch: SketchType<typeof parameters> = {

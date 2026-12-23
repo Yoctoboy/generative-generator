@@ -1,4 +1,6 @@
-import p5, { Color } from 'p5';
+import type P5 from 'p5';
+
+type Color = P5.Color;
 
 /*
  * For a given color channel, will transform the initial channel the following way:
@@ -18,7 +20,7 @@ export const tintColor = ({
     targetColor,
     amount = 0.3,
 }: {
-    p5: p5;
+    p5: P5;
     initialColor: Color;
     targetColor: Color;
     amount?: number;
@@ -27,22 +29,22 @@ export const tintColor = ({
         throw new Error('tinting color amount should be between 0 & 1');
     }
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const initialRed = initialColor._getRed();
+    const initialRed = initialColor._getRed(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const initialGreen = initialColor._getGreen();
+    const initialGreen = initialColor._getGreen(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const initialBlue = initialColor._getBlue();
+    const initialBlue = initialColor._getBlue(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const initialAlpha = initialColor._getAlpha();
+    const initialAlpha = initialColor._getAlpha(255);
 
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const targetRed = targetColor._getRed();
+    const targetRed = targetColor._getRed(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const targetGreen = targetColor._getGreen();
+    const targetGreen = targetColor._getGreen(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const targetBlue = targetColor._getBlue();
+    const targetBlue = targetColor._getBlue(255);
     // @ts-expect-error method is actually defined but not visible in type declarations
-    const targetAlpha = targetColor._getAlpha();
+    const targetAlpha = targetColor._getAlpha(255);
 
     const tintedRed = initialRed + amount * (targetRed - initialRed);
     const tintedGreen = initialGreen + amount * (targetGreen - initialGreen);

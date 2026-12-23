@@ -1,6 +1,6 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import type P5 from 'p5';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
-import { seedRandomnessModules } from '../utils/seedRandomnessModules';
 import { createSeededRandom } from '../utils/seededRandom';
 
 const parameters = [
@@ -39,8 +39,15 @@ const parameters = [
     },
 ] as const satisfies Parameter[];
 
-export const drawPetals = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof parameters>) => {
-    seedRandomnessModules(p5, paramValues['Random Seed']);
+/**
+ * Draws onto `target` (a graphics buffer or the main canvas). `p5` must be the sketch instance itself,
+ * since p5 v2 graphics buffers don't expose constants (nor random/noise functions).
+ */
+export const drawPetals = (
+    p5: P5CanvasInstance,
+    target: P5CanvasInstance | P5.Graphics,
+    paramValues: ParameterValues<typeof parameters>,
+) => {
     const random = createSeededRandom(paramValues['Random Seed']);
     const randomInterval = (min: number, max: number) => {
         return random() * (max - min) + min;
@@ -66,8 +73,8 @@ export const drawPetals = (p5: P5CanvasInstance, paramValues: ParameterValues<ty
 
     const size = 2048;
     // p5.createCanvas(size, size);
-    p5.background(0);
-    p5.noStroke();
+    target.background(0);
+    target.noStroke();
     for (let sourceIndex = 0; sourceIndex < paramValues['Sources']; sourceIndex++) {
         // define the coordinates of a square placed somewhat randomly on the canvas
         const squareSize = randomInterval(size / 4, size / 2);
@@ -78,7 +85,7 @@ export const drawPetals = (p5: P5CanvasInstance, paramValues: ParameterValues<ty
             new Coords(topLeft.x + squareSize, topLeft.y + squareSize),
             new Coords(topLeft.x, topLeft.y + squareSize),
         ];
-        p5.fill(
+        target.fill(
             randomInterval(0, 256),
             randomInterval(0, 256),
             randomInterval(0, 256),
@@ -97,11 +104,11 @@ export const drawPetals = (p5: P5CanvasInstance, paramValues: ParameterValues<ty
                 }
                 coords = newCoords;
             }
-            p5.beginShape();
+            target.beginShape();
             for (const coord of coords) {
-                p5.vertex(coord.x, coord.y);
+                target.vertex(coord.x, coord.y);
             }
-            p5.endShape(p5.CLOSE);
+            target.endShape(p5.CLOSE);
         }
     }
 };

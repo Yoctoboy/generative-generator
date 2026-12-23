@@ -1,5 +1,5 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
-import { Vector } from 'p5';
+import type P5 from 'p5';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
 import { createSeededRandom } from '../utils/seededRandom';
@@ -31,9 +31,9 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
             x: number;
             y: number;
             width: number;
-            direction: Vector;
+            direction: P5.Vector;
 
-            constructor(x: number, y: number, width: number, direction: Vector) {
+            constructor(x: number, y: number, width: number, direction: P5.Vector) {
                 this.x = x;
                 this.y = y;
                 this.width = width;
@@ -56,13 +56,13 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
                             this.x + this.direction.x,
                             this.y + this.direction.y,
                             this.width - 0.05,
-                            this.direction.rotate(-p5.HALF_PI),
+                            this.direction.copy().rotate(-p5.HALF_PI),
                         ),
                         new Branch(
                             this.x + this.direction.x,
                             this.y + this.direction.y,
                             this.width - 0.05,
-                            this.direction.rotate(p5.HALF_PI),
+                            this.direction.copy().rotate(p5.HALF_PI),
                         ),
                     ];
                 } else {

@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 
 /**
  * Multiplies a color layer by a grayscale scalar layer: each pixel's color has
@@ -7,7 +7,7 @@ import { P5CanvasInstance } from '@p5-wrapper/react';
  * matrix of colors.
  */
 export const multiplyLayers = (
-    p5: P5CanvasInstance,
+    _p5: P5CanvasInstance,
     size: number,
     layer: number[][],
     multiplicationLayer: number[][],

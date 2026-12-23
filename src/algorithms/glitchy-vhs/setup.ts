@@ -1,16 +1,7 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
-import { Image } from 'p5';
-import {
-    Parameter,
-    ParameterType,
-    ParameterValues,
-    randomSeedParameter,
-} from '../../components/Parameter';
-import {
-    Pixel,
-    PixelMatrix,
-    PixelMatrixObjectType,
-} from '../utils/PixelMatrix';
+import type P5 from 'p5';
+import { P5CanvasInstance } from '../../components/P5Sketch';
+import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
+import { Pixel, PixelMatrix, PixelMatrixObjectType } from '../utils/PixelMatrix';
 import { tintColor } from '../utils/tintColor';
 
 // TODO: make a parameter for that or something
@@ -24,7 +15,7 @@ import backgroundImage from './assets/maxim-tolchinskiy-smol.jpg';
 let canvasWidth: number;
 let canvasHeight: number;
 
-let img: Image;
+let img: P5.Image;
 
 export const parameters = [
     randomSeedParameter,
@@ -92,30 +83,15 @@ export const parameters = [
     },
 ] as const satisfies Parameter[];
 
-export const preload = (p5: P5CanvasInstance) => {
-    return () => {
-        try {
-            img = p5.loadImage(backgroundImage);
-        } catch (err) {
-            console.error(err);
-            throw err;
-        }
-    };
-};
-
 const getImagePixels = () => {
     img.loadPixels();
-    const flatPixels: Uint8ClampedArray = img.pixels;
+    const flatPixels = img.pixels;
     const imgPixels: PixelMatrixObjectType = new Array(canvasHeight);
     for (let i = 0; i < canvasHeight; i++) {
         imgPixels[i] = [];
         for (let j = 0; j < canvasWidth; j++) {
             imgPixels[i].push(
-                // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                flatPixels.subarray(
-                    i * 4 * canvasWidth + 4 * j,
-                    i * 4 * canvasWidth + 4 * j + 4,
-                ) as unknown as Pixel,
+                flatPixels.slice(i * 4 * canvasWidth + 4 * j, i * 4 * canvasWidth + 4 * j + 4) as unknown as Pixel,
             );
         }
     }
@@ -129,46 +105,23 @@ const offsetPixels = (
 ) => {
     const targetColor = paramValues['Preserve color?']
         ? p5.color(255)
-        : p5.color(
-              p5.random(0, 255),
-              p5.random(0, 255),
-              p5.random(0, 255),
-              255,
-          );
+        : p5.color(p5.random(0, 255), p5.random(0, 255), p5.random(0, 255), 255);
     let curY = 0;
     let lastY = 0;
     let secondaryOffsetAmount: number;
 
     while (curY < canvasHeight) {
-        lastY =
-            curY +
-            Math.round(
-                p5.random(
-                    paramValues['Min glitch height'],
-                    paramValues['Max glitch height'],
-                ),
-            );
-        const offset = Math.round(
-            p5.random(
-                -paramValues['Max offset size'],
-                paramValues['Max offset size'],
-            ),
-        );
-        secondaryOffsetAmount =
-            paramValues['Secondary offset amount'] *
-            (1 + (p5.random() * 0.6 - 0.3)); // +/- 30% around specified parameters
+        lastY = curY + Math.round(p5.random(paramValues['Min glitch height'], paramValues['Max glitch height']));
+        const offset = Math.round(p5.random(-paramValues['Max offset size'], paramValues['Max offset size']));
+        secondaryOffsetAmount = paramValues['Secondary offset amount'] * (1 + (p5.random() * 0.6 - 0.3)); // +/- 30% around specified parameters
 
         // set all pixels with offset
         for (let x = 0; x < canvasWidth; x++) {
             for (let y = curY; y < lastY; y++) {
-                const shouldAddSecondaryOffset =
-                    p5.random() * 100 < paramValues['Secondary offset chance'];
+                const shouldAddSecondaryOffset = p5.random() * 100 < paramValues['Secondary offset chance'];
                 const initialPixelValue = pixelMatrix.get(
                     y,
-                    x +
-                        (shouldAddSecondaryOffset
-                            ? offset + secondaryOffsetAmount * p5.random()
-                            : offset),
+                    x + (shouldAddSecondaryOffset ? offset + secondaryOffsetAmount * p5.random() : offset),
                 );
                 const initialColor = p5.color(
                     initialPixelValue[0],
@@ -193,10 +146,7 @@ const offsetPixels = (
     p5.updatePixels();
 };
 
-const addGrain = (
-    p5: P5CanvasInstance,
-    paramValues: ParameterValues<typeof parameters>,
-) => {
+const addGrain = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof parameters>) => {
     const currentPixels = p5.get();
 
     for (let x = 0; x < canvasWidth; x++) {
@@ -223,11 +173,14 @@ const addGrain = (
     p5.updatePixels();
 };
 
-export const setup = (
-    p5: P5CanvasInstance,
-    paramValues: ParameterValues<typeof parameters>,
-) => {
-    return () => {
+export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof parameters>) => {
+    return async () => {
+        try {
+            img = await p5.loadImage(backgroundImage);
+        } catch (err) {
+            console.error(err);
+            throw err;
+        }
         // image is loaded at this point, so we can find out its size
         canvasHeight = img.height;
         canvasWidth = img.width;

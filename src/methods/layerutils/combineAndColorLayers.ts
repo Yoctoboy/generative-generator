@@ -1,5 +1,5 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
-import { Color } from 'p5';
+import { P5CanvasInstance } from '../../components/P5Sketch';
+import type P5 from 'p5';
 
 /**
  * Combines two intensity layers into a single `size` x `size` matrix of colors.
@@ -14,12 +14,12 @@ export const combineAndColorLayers = (
     layer1: number[][],
     layer2: number[][],
     combinationLayer: number[][],
-    color1: Color,
-    color2: Color,
+    color1: P5.Color,
+    color2: P5.Color,
 ) => {
     const black = p5.color(0);
 
-    const resultLayer: Color[][] = new Array(size);
+    const resultLayer: P5.Color[][] = new Array(size);
     for (let i = 0; i < size; i++) {
         resultLayer[i] = new Array(size);
     }

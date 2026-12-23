@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 import { ParameterValues } from '../../components/Parameter';
 import { clip } from '../utils/mathFunctions';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';

@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 
 /**
  * Combines two intensity layers into a single `size` x `size` matrix of numbers.
@@ -6,7 +6,7 @@ import { P5CanvasInstance } from '@p5-wrapper/react';
  * (`layer1` when the weight is 1, `layer2` when it is 0).
  */
 export const combineLayers = (
-    p5: P5CanvasInstance,
+    _p5: P5CanvasInstance,
     size: number,
     layer1: number[][],
     layer2: number[][],

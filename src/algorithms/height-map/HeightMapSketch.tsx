@@ -1,14 +1,9 @@
 import { CameraControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
+import { P5CanvasInstance, P5Sketch } from '../../components/P5Sketch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import {
-    Parameter,
-    ParameterType,
-    ParameterValues,
-    randomSeedParameter,
-} from '../../components/Parameter';
+import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 import { generatePerlinNoiseLayer } from '../../methods/layerutils/perlinNoiseLayer';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
 import { SketchType } from '../Sketch';
@@ -54,21 +49,14 @@ const parameters = [
     },
 ] as const satisfies Parameter[];
 
-const buildTerrainGeometry = (
-    heightMap: number[][],
-    heightScale: number,
-) => {
+const buildTerrainGeometry = (heightMap: number[][], heightScale: number) => {
     const size = heightMap.length;
     const offset = ((size - 1) * CELL_SIZE) / 2;
 
     const positions: number[] = [];
     for (let z = 0; z < size; z++) {
         for (let x = 0; x < size; x++) {
-            positions.push(
-                x * CELL_SIZE - offset,
-                heightMap[z][x] * heightScale,
-                z * CELL_SIZE - offset,
-            );
+            positions.push(x * CELL_SIZE - offset, heightMap[z][x] * heightScale, z * CELL_SIZE - offset);
         }
     }
 
@@ -88,29 +76,15 @@ const buildTerrainGeometry = (
     }
 
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute(
-        'position',
-        new THREE.Float32BufferAttribute(positions, 3),
-    );
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
 
     return geometry;
 };
 
-const Terrain = ({
-    heightMap,
-    heightScale,
-}: {
-    heightMap: number[][];
-    heightScale: number;
-}) => {
-    const geometry = useMemo(
-        () => buildTerrainGeometry(heightMap, heightScale),
-        [heightMap, heightScale],
-    );
-
-    const edges = useMemo(() => new THREE.WireframeGeometry(geometry), [geometry]);
+const Terrain = ({ heightMap, heightScale }: { heightMap: number[][]; heightScale: number }) => {
+    const geometry = useMemo(() => buildTerrainGeometry(heightMap, heightScale), [heightMap, heightScale]);
 
     return (
         <mesh geometry={geometry} castShadow receiveShadow>
@@ -122,11 +96,7 @@ const Terrain = ({
     );
 };
 
-export const Sketch = ({
-    paramValues,
-}: {
-    paramValues: ParameterValues<typeof parameters>;
-}) => {
+export const Sketch = ({ paramValues }: { paramValues: ParameterValues<typeof parameters> }) => {
     const cameraControlRef = useRef<CameraControls | null>(null);
     const [heightMap, setHeightMap] = useState<number[][] | null>(null);
 
@@ -147,12 +117,7 @@ export const Sketch = ({
 
     const terrainSpan = GRID_SIZE * CELL_SIZE;
     const camera = useMemo(() => {
-        const cam = new THREE.PerspectiveCamera(
-            75,
-            window.innerWidth / window.innerHeight,
-            1,
-            100000,
-        );
+        const cam = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 100000);
         cam.position.set(0, terrainSpan * 0.6, terrainSpan * 0.6);
         cam.lookAt(0, 0, 0);
         return cam;
@@ -171,7 +136,7 @@ export const Sketch = ({
     if (heightMap === null) {
         return (
             <div style={{ width: 1, height: 1, overflow: 'hidden', opacity: 0 }}>
-                <ReactP5Wrapper sketch={noiseSketch} />
+                <P5Sketch sketch={noiseSketch} />
             </div>
         );
     }
@@ -194,10 +159,7 @@ export const Sketch = ({
                     shadow-camera-near={1}
                     shadow-camera-far={terrainSpan * 4}
                 />
-                <Terrain
-                    heightMap={heightMap}
-                    heightScale={paramValues['Height Scale']}
-                />
+                <Terrain heightMap={heightMap} heightScale={paramValues['Height Scale']} />
             </Canvas>
         </div>
     );

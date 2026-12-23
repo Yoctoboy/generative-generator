@@ -1,22 +1,9 @@
-import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
-import {
-    Parameter,
-    ParameterType,
-    ParameterValues,
-    randomSeedParameter,
-} from '../../components/Parameter';
+import { P5CanvasInstance, P5Sketch } from '../../components/P5Sketch';
+import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 import { SketchType } from '../Sketch';
 import { generateGreyscaleDiamondSquareLayer } from '../../methods/layerutils/diamondSquareLayer';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
-import { generateSmoothHillsLayer } from '../../methods/layerutils/smoothHillsLayer';
-import { combineAndColorLayers } from '../../methods/layerutils/combineAndColorLayers';
-import { generateLightLayer } from '../../methods/layerutils/lightLayer';
 import { multiplyLayers } from '../../methods/layerutils/multiplyLayers';
-import { Color } from 'p5';
-import { combineLayers } from '../../methods/layerutils/combineLayers';
-import { generateRiftLayer } from '../../methods/layerutils/riftLayer';
-import { combineRiftLayers } from '../../methods/layerutils/combineRiftLayers';
-import { generatePerlinNoiseLayer } from '../../methods/layerutils/perlinNoiseLayer';
 import { generateBloomLayer } from '../../methods/layerutils/bloomLayer';
 import { applyFuncToLayer } from '../../methods/layerutils/applyFuncToLayer';
 
@@ -51,11 +38,7 @@ const parameters = [
     // },
 ] as const satisfies Parameter[];
 
-const Sketch = ({
-    paramValues,
-}: {
-    paramValues: ParameterValues<typeof parameters>;
-}) => {
+const Sketch = ({ paramValues }: { paramValues: ParameterValues<typeof parameters> }) => {
     const sketch = (p5: P5CanvasInstance) => {
         const size = 1025; // must be 2^n + 1
         seedRandomnessModules(p5, paramValues['Random Seed']);
@@ -82,23 +65,15 @@ const Sketch = ({
                 size,
                 paramValues['Diamond Square Division factor'],
             );
-            const rootedDiamondSquareLayer = applyFuncToLayer(
-                p5,
-                size,
-                diamondSquarelayer,
-                (x: number) => Math.pow(x, 0.3),
+            const rootedDiamondSquareLayer = applyFuncToLayer(p5, size, diamondSquarelayer, (x: number) =>
+                Math.pow(x, 0.3),
             );
             // const diamondSquareCombinationLayer = generateSmoothHillsLayer(
             //     p5,
             //     size,
             //     15,
             // );
-            const lightedLayer1 = multiplyLayers(
-                p5,
-                size,
-                rootedDiamondSquareLayer,
-                bloomLayer,
-            );
+            const lightedLayer1 = multiplyLayers(p5, size, rootedDiamondSquareLayer, bloomLayer);
             // renderLayer(diamondSquareCombinationLayer);
 
             // p5.colorMode('hsb');
@@ -112,7 +87,7 @@ const Sketch = ({
             renderLayer(lightedLayer1);
         };
     };
-    return <ReactP5Wrapper sketch={sketch} />;
+    return <P5Sketch sketch={sketch} />;
 };
 
 const BloomSketch: SketchType<typeof parameters> = {

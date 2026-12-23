@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 
 /**
  * Generates a `size` x `size` matrix filled with smooth ish noise.

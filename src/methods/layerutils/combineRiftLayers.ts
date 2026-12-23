@@ -1,5 +1,5 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
-import { Color } from 'p5';
+import type P5 from 'p5';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 
 /**
  * Combines two intensity layers into a single `size` x `size` matrix of numbers.
@@ -7,13 +7,13 @@ import { Color } from 'p5';
  * (`layer1` when the weight is 1, `layer2` when it is 0).
  */
 export const combineRiftLayers = (
-    p5: P5CanvasInstance,
+    _p5: P5CanvasInstance,
     size: number,
-    layer1: Color[][],
-    layer2: Color[][],
+    layer1: P5.Color[][],
+    layer2: P5.Color[][],
     riftLayer: number[][],
 ) => {
-    const resultLayer: Color[][] = new Array(size);
+    const resultLayer: P5.Color[][] = new Array(size);
     for (let i = 0; i < size; i++) {
         resultLayer[i] = new Array(size);
     }

@@ -1,4 +1,4 @@
-import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
+import { P5CanvasInstance, P5Sketch } from '../../components/P5Sketch';
 import {
     Parameter,
     ParameterType,
@@ -59,7 +59,7 @@ const Sketch = ({
             p5.pop();
         };
     };
-    return <ReactP5Wrapper sketch={sketch} />;
+    return <P5Sketch sketch={sketch} />;
 };
 
 const BaseSketch: SketchType<typeof parameters> = {

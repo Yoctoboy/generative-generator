@@ -4,7 +4,6 @@ import { useCallback, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 import { SketchType } from '../Sketch';
-import { CameraInfo } from '../utils/CameraInfo';
 import { NeonPanel } from './NeonPanel';
 import { Table } from './Table';
 import { PathTracer } from './PathTracer';
@@ -44,7 +43,6 @@ const parameters = [
 
 export const Sketch = ({ paramValues }: { paramValues: ParameterValues<typeof parameters> }) => {
     const cameraControlRef = useRef<CameraControls | null>(null);
-    const cameraInfoRef = useRef<HTMLDivElement | null>(null);
 
     const roomSize = 1000;
     const seed = paramValues['Random Seed'] as number;

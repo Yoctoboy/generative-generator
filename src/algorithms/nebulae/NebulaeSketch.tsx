@@ -1,4 +1,4 @@
-import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
+import { P5CanvasInstance, P5Sketch } from '../../components/P5Sketch';
 import { ParameterValues } from '../../components/Parameter';
 import { SketchType } from '../Sketch';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
@@ -9,7 +9,7 @@ const Sketch = ({ paramValues }: { paramValues: ParameterValues<typeof parameter
         seedRandomnessModules(p5, paramValues['Random Seed']);
         p5.setup = setup(p5, paramValues);
     };
-    return <ReactP5Wrapper sketch={sketch} />;
+    return <P5Sketch sketch={sketch} />;
 };
 
 const NebulaeSketch: SketchType<typeof parameters> = {

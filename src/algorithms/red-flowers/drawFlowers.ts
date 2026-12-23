@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 import { ParameterValues } from '../../components/Parameter';
 import { createSeededRandom } from '../utils/seededRandom';
 import { drawPetals } from './drawPetals';
@@ -27,12 +27,6 @@ const weightedDirectionAverage = (directions: [number, number][], amounts: numbe
 };
 
 const DIST_BETWEEN_LEAF_POINTS = 2;
-
-// beginClip / endClip exist since p5 1.9 but are missing from @types/p5 1.7.x
-type ClippableP5 = P5CanvasInstance & {
-    beginClip: (options?: { invert?: boolean }) => void;
-    endClip: () => void;
-};
 
 export const drawFlowers = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof parameters>, size: number) => {
     const random = createSeededRandom(paramValues['Random Seed']);
@@ -143,9 +137,8 @@ export const drawFlowers = (p5: P5CanvasInstance, paramValues: ParameterValues<t
         }
     }
 
-    const clippable = p5 as ClippableP5;
     p5.push();
-    clippable.beginClip();
+    p5.beginClip();
     for (const [x, y, leafTipDistanceFromStem, normalizedDirection] of petals) {
         const leafTipCoordinates = [
             x + normalizedDirection[0] * leafTipDistanceFromStem,
@@ -196,27 +189,24 @@ export const drawFlowers = (p5: P5CanvasInstance, paramValues: ParameterValues<t
             [leafTipCoordinates[0], leafTipCoordinates[1]],
             ...leafSides[1].reverse(),
         ];
-        // p5 doesn't start a new subpath per shape while clipping, so consecutive
-        // leaves get joined by straight lines unless we move to each outline's start point
-        p5.drawingContext.moveTo(leafOutline[0][0], leafOutline[0][1]);
         p5.beginShape();
         for (const [px, py] of leafOutline) {
             p5.vertex(px, py);
         }
         p5.endShape(p5.CLOSE);
     }
-    clippable.endClip();
+    p5.endClip();
     // the clip edge is antialiased on every draw call, so drawing the ~100 translucent layers directly
     // through it accumulates fringe pixels: render offscreen, then blit once through the clip
-    const petalsBuffer = p5.createGraphics(size, size) as P5CanvasInstance;
-    drawPetals(petalsBuffer, {
+    const petalsBuffer = p5.createGraphics(size, size);
+    drawPetals(p5, petalsBuffer, {
         ...paramValues,
         'Deformation steps': 7,
         'Layers per source': 80,
         'Randomization Amount': 500,
         Sources: 5,
     });
-    p5.image(petalsBuffer as unknown as Parameters<typeof p5.image>[0], 0, 0);
+    p5.image(petalsBuffer, 0, 0);
     petalsBuffer.remove();
     p5.pop();
 };

@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import { P5CanvasInstance } from '../../components/P5Sketch';
 import p5 from 'p5';
 
 export const getPointInitialPixelsColor = (
