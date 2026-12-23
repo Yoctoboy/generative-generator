@@ -10,8 +10,24 @@ export const parameters = [
         name: 'Branch split probability',
         minValue: 0,
         maxValue: 0.05,
+        initialValue: 0.001,
+        step: 0.0001,
+        type: ParameterType.SLIDER,
+    },
+    {
+        name: 'Elbow probability',
+        minValue: 0,
+        maxValue: 0.01,
         initialValue: 0.003,
-        step: 0.001,
+        step: 0.0005,
+        type: ParameterType.SLIDER,
+    },
+    {
+        name: 'Min steps before splitting',
+        minValue: 0,
+        maxValue: 1000,
+        initialValue: 200,
+        step: 1,
         type: ParameterType.SLIDER,
     },
 ] as const satisfies Parameter[];
@@ -26,52 +42,94 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
         //     return randomInterval(value * ratio, value / ratio);
         // };
         seedRandomnessModules(p5, paramValues['Random Seed']);
+        const upUnitVector = p5.createVector(0, -1);
 
         class Branch {
             x: number;
             y: number;
             width: number;
             direction: P5.Vector;
+            stepsSinceLastSplit: number;
+            stepsSinceLastElbow: number;
 
-            constructor(x: number, y: number, width: number, direction: P5.Vector) {
+            constructor(
+                x: number,
+                y: number,
+                width: number,
+                direction: P5.Vector,
+                stepsSinceLastSplit: number = 0,
+                stepsSinceLastElbow: number = 0,
+            ) {
                 this.x = x;
                 this.y = y;
                 this.width = width;
                 this.direction = direction;
+                this.stepsSinceLastSplit = stepsSinceLastSplit;
+                this.stepsSinceLastElbow = stepsSinceLastElbow;
             }
 
             isFinished() {
-                return this.width <= 0;
+                return this.width <= 20;
             }
 
             draw(p5: P5CanvasInstance) {
                 p5.circle(this.x, this.y, this.width);
             }
 
-            update() {
-                const split = random() < paramValues['Branch split probability'];
-                if (split) {
+            shouldSplit() {
+                const branchSplitProbability =
+                    this.stepsSinceLastSplit > 400
+                        ? paramValues['Branch split probability'] * 2
+                        : paramValues['Branch split probability'];
+                return (
+                    random() < branchSplitProbability &&
+                    this.width > 40 &&
+                    this.stepsSinceLastSplit > paramValues['Min steps before splitting'] &&
+                    this.stepsSinceLastElbow > size / 50
+                );
+            }
+
+            updateAndReturnNewBranches() {
+                if (this.shouldSplit()) {
+                    let newDirection1 = upUnitVector.copy();
+                    let newDirection2 = upUnitVector.copy();
+                    while (Math.abs(newDirection1.angleBetween(newDirection2)) < p5.PI / 6) {
+                        newDirection1 = this.direction
+                            .copy()
+                            .rotate(randomInterval(-3 * p5.QUARTER_PI, 0))
+                            .normalize();
+                        while (newDirection1.y > 0) {
+                            newDirection1.add(upUnitVector).normalize();
+                        }
+                        newDirection2 = this.direction
+                            .copy()
+                            .rotate(randomInterval(0, 3 * p5.QUARTER_PI))
+                            .normalize();
+                        while (newDirection2.y > 0) {
+                            newDirection2.add(upUnitVector).normalize();
+                        }
+                    }
                     return [
-                        new Branch(
-                            this.x + this.direction.x,
-                            this.y + this.direction.y,
-                            this.width - 0.05,
-                            this.direction.copy().rotate(-p5.HALF_PI),
-                        ),
-                        new Branch(
-                            this.x + this.direction.x,
-                            this.y + this.direction.y,
-                            this.width - 0.05,
-                            this.direction.copy().rotate(p5.HALF_PI),
-                        ),
+                        new Branch(this.x, this.y, this.width / randomInterval(1.1, 1.2), newDirection1),
+                        new Branch(this.x, this.y, this.width / randomInterval(1.1, 1.2), newDirection2),
                     ];
                 } else {
+                    const elbow = random() < paramValues['Elbow probability'];
+                    const newDirection = elbow
+                        ? this.direction.copy().rotate(randomInterval(-p5.PI / 8, p5.PI / 8))
+                        : this.direction.copy().rotate(randomInterval(-p5.PI / 200, p5.PI / 200));
+                    while (newDirection.y > 0) {
+                        newDirection.add(upUnitVector).normalize();
+                    }
+                    const newWidth = this.width - (0.07 * 2048) / size;
                     return [
                         new Branch(
                             this.x + this.direction.x,
                             this.y + this.direction.y,
-                            this.width - 0.05,
-                            this.direction,
+                            newWidth,
+                            newDirection,
+                            elbow ? 0 : this.stepsSinceLastElbow + 1,
+                            this.stepsSinceLastSplit + 1,
                         ),
                     ];
                 }
@@ -79,37 +137,31 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
         }
 
         const size = 2048;
-        p5.blendMode(p5.LIGHTEST);
         p5.createCanvas(size, size);
         p5.background(0);
-        p5.fill(255);
-        p5.stroke(255);
+        p5.blendMode(p5.LIGHTEST);
+        p5.fill(p5.color('#EDE8D0'));
+        p5.stroke(p5.color('#EDE8D0'));
 
         let branches = [
             new Branch(
                 randomInterval(size / 3, (2 * size) / 3),
                 size,
-                randomInterval(40, 70),
-                p5.createVector(randomInterval(-0.5, 0.5), -1),
+                randomInterval(300, 400),
+                p5.createVector(randomInterval(-0.5, 0.5), -1).normalize(),
+                0,
+                0,
             ),
         ];
 
         while (!branches.every((b) => b.isFinished())) {
-            if (random() < 0.01) {
-                console.log('Branches amount:', branches.length);
-            }
             const newBranches: Branch[] = [];
             for (const branch of branches) {
                 branch.draw(p5);
-                const newBranch = branch.update();
+                const newBranch = branch.updateAndReturnNewBranches();
                 newBranches.push(...newBranch);
             }
-            branches = newBranches;
-
-            // console.log(
-            //     branches.map((b) => b.width),
-            //     branches.map((b) => b.isFinished()),
-            // );
+            branches = newBranches.slice(0, 50).filter((b) => !b.isFinished());
         }
     };
 };
