@@ -16,6 +16,7 @@ import TheRoomSketch from './the-room/TheRoomSketch';
 import UnknownPleasuresSketch from './unknown-pleasures/UnknownPleasuresSketch';
 import WarpedSketch from './warped/WarpedSketch';
 import WatercolorSketch from './watercolor/WatercolorSketch';
+import ProceduralTreeSketch from './procedural-tree/ProceduralTreeSketch';
 
 export const availableSketches = [
     BaseSketch,
@@ -35,8 +36,9 @@ export const availableSketches = [
     RedFlowersSketch,
     PyriteSketch,
     NebulaeSketch,
+    ProceduralTreeSketch,
 ];
 
 
 // The sketch displayed when the app loads
-export const defaultSketch: SketchType = RedFlowersSketch;
+export const defaultSketch: SketchType = ProceduralTreeSketch;
