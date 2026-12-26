@@ -16,6 +16,7 @@ import TheRoomSketch from './the-room/TheRoomSketch';
 import UnknownPleasuresSketch from './unknown-pleasures/UnknownPleasuresSketch';
 import WarpedSketch from './warped/WarpedSketch';
 import WatercolorSketch from './watercolor/WatercolorSketch';
+import ThomasHeightMapSketch from './thomas-height-map/ThomasHeightMapSketch';
 
 export const availableSketches = [
     BaseSketch,
@@ -35,7 +36,8 @@ export const availableSketches = [
     RedFlowersSketch,
     NebulaeSketch,
     ProceduralTreeSketch,
+    ThomasHeightMapSketch,
 ];
 
 // The sketch displayed when the app loads
-export const defaultSketch: SketchType = ProceduralTreeSketch;
+export const defaultSketch: SketchType = ThomasHeightMapSketch;
