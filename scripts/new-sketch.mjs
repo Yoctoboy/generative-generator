@@ -41,7 +41,7 @@ const toPascalCase = (name) =>
 const p5SketchTemplate = (
     componentName,
     sketchName,
-) => `import { P5CanvasInstance, ReactP5Wrapper } from '@p5-wrapper/react';
+) => `import { P5CanvasInstance } from '../../components/P5Sketch';
 import { ParameterValues } from '../../components/Parameter';
 import { SketchType } from '../Sketch';
 import { seedRandomnessModules } from '../utils/seedRandomnessModules';
@@ -64,7 +64,7 @@ const ${componentName}: SketchType<typeof parameters> = {
 export default ${componentName};
 `;
 
-const p5SetupTemplate = () => `import { P5CanvasInstance } from '@p5-wrapper/react';
+const p5SetupTemplate = () => `import { P5CanvasInstance } from '../../components/P5Sketch';
 import { Parameter, ParameterValues, randomSeedParameter } from '../../components/Parameter';
 
 export const parameters = [randomSeedParameter] as const satisfies Parameter[];
