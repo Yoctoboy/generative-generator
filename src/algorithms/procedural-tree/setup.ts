@@ -32,8 +32,11 @@ export const parameters = [
     },
 ] as const satisfies Parameter[];
 
+const occupiedPositions: [number, number][] = [];
+
 export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof parameters>) => {
     return () => {
+        let split = 0;
         const random = createSeededRandom(paramValues['Random Seed']);
         const randomInterval = (min: number, max: number) => {
             return random() * (max - min) + min;
@@ -69,11 +72,19 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
             }
 
             isFinished() {
-                return this.width <= 20;
+                return this.width <= 10;
             }
 
-            draw(p5: P5CanvasInstance) {
+            drawAtCurrentPosition() {
                 p5.circle(this.x, this.y, this.width);
+            }
+
+            update() {
+                this.x += this.direction.x;
+                this.y += this.direction.y;
+                this.width -= 0.08;
+                this.stepsSinceLastElbow += 1;
+                this.stepsSinceLastSplit += 1;
             }
 
             shouldSplit() {
@@ -87,6 +98,53 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
                     this.stepsSinceLastSplit > paramValues['Min steps before splitting'] &&
                     this.stepsSinceLastElbow > size / 50
                 );
+            }
+
+            shouldElbow() {
+                return random() < paramValues['Elbow probability'] && this.stepsSinceLastElbow > 20;
+            }
+
+            // to update
+            findSplittingDirections() {
+                let newDirection1 = upUnitVector.copy();
+                let newDirection2 = upUnitVector.copy();
+                while (Math.abs(newDirection1.angleBetween(newDirection2)) < p5.PI / 6) {
+                    newDirection1 = this.direction
+                        .copy()
+                        .rotate(randomInterval(-3 * p5.QUARTER_PI, 0))
+                        .normalize();
+                    while (newDirection1.y > 0) {
+                        newDirection1.add(upUnitVector).normalize();
+                    }
+                    newDirection2 = this.direction
+                        .copy()
+                        .rotate(randomInterval(0, 3 * p5.QUARTER_PI))
+                        .normalize();
+                    while (newDirection2.y > 0) {
+                        newDirection2.add(upUnitVector).normalize();
+                    }
+                }
+                return [newDirection1, newDirection2];
+            }
+
+            draw() {
+                if (this.isFinished()) return;
+                if (this.shouldSplit()) {
+                    split++;
+                    console.log('Split n°', split);
+                    const [newDirection1, newDirection2] = this.findSplittingDirections();
+                    const branch1 = new Branch(this.x, this.y, this.width / 1.1, newDirection1, 0, 0);
+                    branch1.draw();
+                    const branch2 = new Branch(this.x, this.y, this.width / 1.1, newDirection2, 0, 0);
+                    branch2.draw();
+                } else {
+                    if (this.shouldElbow()) {
+                        this.direction.rotate(randomInterval(-p5.PI / 8, p5.PI / 8));
+                    }
+                    this.drawAtCurrentPosition();
+                    this.update();
+                    this.draw();
+                }
             }
 
             updateAndReturnNewBranches() {
@@ -143,25 +201,15 @@ export const setup = (p5: P5CanvasInstance, paramValues: ParameterValues<typeof 
         p5.fill(p5.color('#EDE8D0'));
         p5.stroke(p5.color('#EDE8D0'));
 
-        let branches = [
-            new Branch(
-                randomInterval(size / 3, (2 * size) / 3),
-                size,
-                randomInterval(300, 400),
-                p5.createVector(randomInterval(-0.5, 0.5), -1).normalize(),
-                0,
-                0,
-            ),
-        ];
+        const trunk = new Branch(
+            randomInterval(size / 3, (2 * size) / 3),
+            size,
+            randomInterval(300, 400),
+            p5.createVector(randomInterval(-0.2, 0.2), -1).normalize(),
+            0,
+            0,
+        );
 
-        while (!branches.every((b) => b.isFinished())) {
-            const newBranches: Branch[] = [];
-            for (const branch of branches) {
-                branch.draw(p5);
-                const newBranch = branch.updateAndReturnNewBranches();
-                newBranches.push(...newBranch);
-            }
-            branches = newBranches.slice(0, 50).filter((b) => !b.isFinished());
-        }
+        trunk.draw();
     };
 };
