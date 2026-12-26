@@ -1,43 +1,8 @@
 import type P5 from 'p5';
 import { P5CanvasInstance } from '../../components/P5Sketch';
-import { Parameter, ParameterType, ParameterValues, randomSeedParameter } from '../../components/Parameter';
+import { ParameterValues } from '../../components/Parameter';
 import { createSeededRandom } from '../utils/seededRandom';
-
-const parameters = [
-    randomSeedParameter,
-    {
-        name: 'Sources',
-        minValue: 1,
-        maxValue: 10,
-        initialValue: 3,
-        step: 1,
-        type: ParameterType.SLIDER,
-    },
-    {
-        name: 'Deformation steps',
-        minValue: 0,
-        maxValue: 20,
-        initialValue: 7,
-        step: 1,
-        type: ParameterType.SLIDER,
-    },
-    {
-        name: 'Layers per source',
-        minValue: 1,
-        maxValue: 200,
-        initialValue: 80,
-        step: 1,
-        type: ParameterType.SLIDER,
-    },
-    {
-        name: 'Randomization Amount',
-        minValue: 1,
-        maxValue: 1000,
-        initialValue: 10,
-        step: 1,
-        type: ParameterType.SLIDER,
-    },
-] as const satisfies Parameter[];
+import { parameters } from './parameters';
 
 /**
  * Draws onto `target` (a graphics buffer or the main canvas). `p5` must be the sketch instance itself,
